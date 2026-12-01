@@ -3,6 +3,7 @@ package socketedbaubles;
 import socketed.api.ISocketedAddon;
 import socketed.api.util.SocketedUtil;
 import socketedbaubles.common.BaublesUtil;
+import socketedbaubles.common.compat.BaublesCompat;
 import socketedbaubles.common.slot.BaublesSlotTypes;
 import socketedbaubles.forge.config.ForgeConfig;
 
@@ -17,6 +18,7 @@ public class SocketedBaublesAddon implements ISocketedAddon {
 
     @Override
     public void registerTypes() {
+        BaublesCompat.init();
         SocketedUtil.registerSlotTypes(BaublesSlotTypes.class, SocketedBaublesCommon.MODID);
     }
 

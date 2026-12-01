@@ -1,14 +1,17 @@
 package socketedbaubles.common.slot;
 
 import baubles.api.BaubleType;
+import baubles.api.IBauble;
 import com.google.gson.annotations.SerializedName;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 import socketed.api.socket.gem.effect.slot.SocketedSlotTypes;
 import socketedbaubles.common.BaublesUtil;
+import socketedbaubles.common.compat.BaublesCompat;
 
 import javax.annotation.Nullable;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -45,11 +48,14 @@ public enum BaublesSlotTypes implements ISlotType {
         this.tooltipKey = tooltipKey;
     }
 
+    /**
+     * Baubles with only custom fork types match just the parent BAUBLE type
+     * BaublesEX baubles with multiple types match each of their types
+     */
     @Override
     public boolean isStackValid(ItemStack stack) {
-        BaubleType type = BaublesUtil.getBaubleType(stack);
-        if(type == null) return false;
-        return this.baubleType == null || this.baubleType == type;
+        if(this.baubleType == null) return BaublesUtil.isBauble(stack);
+        return BaublesUtil.getBaubleTypes(stack).contains(this.baubleType);
     }
 
     @Override
@@ -70,12 +76,16 @@ public enum BaublesSlotTypes implements ISlotType {
     }
 
     /**
-     * @return the specific slot type for the given bauble stack, or null if it is not a bauble
+     * @return the specific slot type for the given bauble stack's primary type, BAUBLE if it only has custom fork types,
+     * or null if it is not a bauble
      */
     @Nullable
     public static BaublesSlotTypes fromStack(ItemStack stack) {
-        BaubleType type = BaublesUtil.getBaubleType(stack);
-        if(type == null) return null;
+        IBauble bauble = BaublesUtil.getBauble(stack);
+        if(bauble == null) return null;
+        List<BaubleType> types = BaublesCompat.getBaubleTypes(bauble, stack);
+        if(types.isEmpty()) return BAUBLE;
+        BaubleType type = types.get(0);
         for(BaublesSlotTypes slotType : values()) {
             if(slotType.baubleType == type) return slotType;
         }

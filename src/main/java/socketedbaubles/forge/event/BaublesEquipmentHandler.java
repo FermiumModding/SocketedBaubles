@@ -1,6 +1,5 @@
 package socketedbaubles.forge.event;
 
-import baubles.api.BaublesApi;
 import baubles.api.cap.IBaublesItemHandler;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -15,6 +14,7 @@ import socketed.api.socket.gem.effect.GenericGemEffect;
 import socketed.api.socket.gem.effect.slot.ISlotType;
 import socketed.common.socket.gem.effect.AttributeGemEffect;
 import socketedbaubles.SocketedBaublesCommon;
+import socketedbaubles.common.BaublesUtil;
 import socketedbaubles.common.slot.BaublesSlotTypes;
 
 import java.util.ArrayList;
@@ -42,10 +42,10 @@ public class BaublesEquipmentHandler {
 
         IEffectsCache cache = EffectsCacheHandler.get(player);
         if(cache == null) return;
-        IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
+        IBaublesItemHandler handler = BaublesUtil.getBaublesHandler(player);
         if(handler == null) return;
 
-        int slots = handler.getSlots();
+        int slots = BaublesUtil.getSlotCount(handler);
         TrackedBauble[] tracked = trackedBaubles.get(player);
         if(tracked == null || tracked.length != slots) {
             tracked = resize(player, cache, tracked, slots);
@@ -53,7 +53,7 @@ public class BaublesEquipmentHandler {
         }
 
         for(int i = 0; i < slots; i++) {
-            ItemStack current = handler.getStackInSlot(i);
+            ItemStack current = BaublesUtil.getStackInSlot(handler, i);
             TrackedBauble previous = tracked[i];
             ItemStack previousStack = previous == null ? ItemStack.EMPTY : previous.stack;
             if(ItemStack.areItemStacksEqual(previousStack, current)) continue;
@@ -145,9 +145,9 @@ public class BaublesEquipmentHandler {
 
         @Override
         public Set<ItemStack> getEquippedStacks(EntityPlayer player) {
-            IBaublesItemHandler handler = BaublesApi.getBaublesHandler(player);
-            if(handler == null || this.index >= handler.getSlots()) return Collections.emptySet();
-            return Collections.singleton(handler.getStackInSlot(this.index));
+            IBaublesItemHandler handler = BaublesUtil.getBaublesHandler(player);
+            if(handler == null || this.index >= BaublesUtil.getSlotCount(handler)) return Collections.emptySet();
+            return Collections.singleton(BaublesUtil.getStackInSlot(handler, this.index));
         }
 
         @Override
