@@ -1,6 +1,7 @@
 package socketedbaubles.forge.event;
 
 import baubles.api.cap.IBaublesItemHandler;
+import com.google.common.collect.MapMaker;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fml.common.Mod;
@@ -22,7 +23,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.WeakHashMap;
 
 /**
  * Baubles has no equipment change event, so bauble slots are compared against the last seen stacks each tick
@@ -31,7 +31,7 @@ import java.util.WeakHashMap;
 @Mod.EventBusSubscriber(modid = SocketedBaublesCommon.MODID)
 public class BaublesEquipmentHandler {
 
-    private static final Map<EntityPlayer, TrackedBauble[]> trackedBaubles = new WeakHashMap<>();
+    private static final Map<EntityPlayer, TrackedBauble[]> trackedBaubles = new MapMaker().weakKeys().makeMap();
     private static final List<BaubleSlotKey> slotKeys = new ArrayList<>();
 
     @SubscribeEvent
